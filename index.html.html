@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساحتنا الخاصة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --accent: #ec4899;
+            --accent-2: #8b5cf6;
+            --bg-main: #090912;
+            --chat-font-size: 15px;
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.18), transparent 42%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 45%),
+                var(--bg-main);
+            color: #f8fafc;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(155deg, rgba(30, 27, 54, 0.88), rgba(15, 14, 30, 0.84));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(244, 114, 182, 0.18);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .tab-btn.active-tab {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.34), rgba(139, 92, 246, 0.32));
+            color: #fff;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            box-shadow: 0 10px 28px rgba(236, 72, 153, 0.25);
+        }
+        .hero-gradient-text {
+            background: linear-gradient(90deg, #f9a8d4, #c4b5fd, #6ee7b7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .heart-float {
+            position: fixed;
+            bottom: -40px;
+            color: rgba(244, 63, 94, 0.25);
+            animation: floatUp 9s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 0.7; }
+            100% { transform: translateY(-110vh) scale(1.25); opacity: 0; }
+        }
+        .voice-ring-active {
+            box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45), 0 0 28px rgba(16, 185, 129, 0.85);
+            border-color: #10b981 !important;
+        }
+        .chat-bubble {
+            font-size: var(--chat-font-size);
+        }
+        .tiktok-mode .chat-bubble {
+            background: rgba(15, 23, 42, 0.34) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            border-radius: 999px !important;
+            padding: 0.45rem 0.9rem !important;
+            width: fit-content;
+            max-width: 82%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            animation: tiktokPop 0.28s ease-out;
+        }
+        @keyframes tiktokPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen relative">
+
+    <!-- قلوب خلفية -->
+    <div id="hearts-layer"></div>
+
+    <!-- بوابة الدخول -->
+    <section id="access-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="w-full max-w-md rounded-3xl border border-white/15 bg-slate-900/90 p-6 shadow-2xl space-y-5">
+            <div class="text-center space-y-2">
+                <div class="mx-auto w-14 h-14 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-400">
+                    <i data-lucide="heart" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl font-bold hero-gradient-text">مساحتنا الخاصة</h1>
+                <p class="text-sm text-slate-300">اكتب أي اسم تختاره وكلمة السر للدخول</p>
+            </div>
+
+            <form id="gate-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">اسمك (أي اسم تختاره)</label>
+                    <input id="gate-name" type="text" required placeholder="مثال: نجمة، كريم، أي اسم..." class="w-full rounded-xl bg-slate-800/80 border border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-pink-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">كلمة السر</label>
+                    <input id="gate-password" type="password" required placeholder="love" class="w-full rounded-xl bg-slate-800/80 border border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-pink-400">
+                </div>
+                <p id="gate-error" class="text-xs text-rose-400 hidden">كلمة السر غير صحيحة، جرّب love</p>
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:opacity-95 transition py-3 font-semibold text-white shadow-lg shadow-pink-500/25">دخول</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="app-shell" class="hidden relative z-10 max-w-6xl mx-auto p-3 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- القائمة الجانبية -->
+        <aside class="md:col-span-3 rounded-3xl glass-card p-4 space-y-4 h-fit md:sticky md:top-5">
+            <div class="flex items-center gap-3 pb-3 border-b border-white/10">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 border border-pink-400/40 flex items-center justify-center text-pink-200 font-bold text-lg shadow-inner" id="sidebar-avatar">م</div>
+                <div>
+                    <div id="sidebar-name" class="font-bold text-sm">ضيف</div>
+                    <div id="sidebar-mood" class="text-xs text-emerald-400">متصل الآن ✨</div>
+                </div>
+            </div>
+
+            <nav class="space-y-1.5 text-sm">
+                <button data-tab="chat" class="tab-btn active-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> المحادثات والمكالمات
+                </button>
+                <button data-tab="posts" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 transition">
+                    <i data-lucide="image" class="w-4 h-4"></i> المنشورات والصور
+                </button>
+                <button data-tab="games" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> ألعاب الحبيبين (AI)
+                </button>
+                <button data-tab="friends" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 transition">
+                    <i data-lucide="users" class="w-4 h-4"></i> الأصدقاء والرتب
+                </button>
+                <button data-tab="profile" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 transition">
+                    <i data-lucide="user-cog" class="w-4 h-4"></i> الحساب الشخصي
+                </button>
+                <button data-tab="settings" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-300 transition">
+                    <i data-lucide="palette" class="w-4 h-4"></i> الإعدادات والمظهر
+                </button>
+            </nav>
+        </aside>
+
+        <!-- المحتوى -->
+        <main class="md:col-span-9 space-y-4">
+            <!-- تبويب المحادثات -->
+            <section id="tab-chat" class="tab-panel rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                    <div>
+                        <h2 class="font-bold text-lg hero-gradient-text">المحادثة الخاصة (شخصين)</h2>
+                        <p class="text-xs text-slate-400">مع <span id="partner-label" class="text-pink-300 font-semibold">شريكي</span> • رسائل فورية + مكالمات صوت وفيديو ومشاركة شاشة</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="startCall('audio')" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-medium flex items-center gap-1.5 hover:bg-emerald-500/30">
+                            <i data-lucide="phone" class="w-4 h-4"></i> اتصال صوتي
+                        </button>
+                        <button type="button" onclick="startCall('video')" class="px-3 py-2 rounded-xl bg-pink-500/20 text-pink-300 border border-pink-400/30 text-xs font-medium flex items-center gap-1.5 hover:bg-pink-500/30">
+                            <i data-lucide="video" class="w-4 h-4"></i> مكالمة فيديو
+                        </button>
+                        <button type="button" onclick="startCall('screen')" class="px-3 py-2 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-xs font-medium flex items-center gap-1.5 hover:bg-indigo-500/30">
+                            <i data-lucide="monitor-up" class="w-4 h-4"></i> مشاركة شاشة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- إعدادات سريعة للمحادثة -->
+                <div class="flex flex-wrap items-center gap-3 text-xs bg-slate-950/60 p-3 rounded-2xl border border-white/5">
+                    <input id="partner-name-input" type="text" placeholder="اسم الشخص الثاني..." class="rounded-lg bg-slate-900 border border-white/10 px-2.5 py-1.5 text-xs w-36">
+                    <label class="flex items-center gap-1.5 cursor-pointer bg-white/5 hover:bg-white/10 px-2.5 py-1.5 rounded-lg">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-pink-300"></i>
+                        <span>خلفية الشات</span>
+                        <input id="chat-bg-image-input" type="file" accept="image/*" class="hidden">
+                    </label>
+                    <button id="clear-chat-bg-btn" type="button" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300">إزالة الخلفية</button>
+                    <button id="toggle-tiktok-style-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-pink-500/20 border border-pink-400/30 text-pink-200 font-medium">نمط تيك توك: مفعل</button>
+                    <label class="flex items-center gap-2">
+                        <span>لون:</span>
+                        <input id="chat-bg-picker" type="color" value="#0f172a" class="w-6 h-6 rounded cursor-pointer bg-transparent">
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <span>الخط:</span>
+                        <input id="chat-font-slider" type="range" min="13" max="20" value="15">
+                    </label>
+                </div>
+
+                <div id="chat-box-container" class="tiktok-mode relative rounded-2xl p-4 h-80 overflow-y-auto space-y-3 border border-white/10 bg-cover bg-center" style="background-color:#0f172a;">
+                    <div id="chat-messages" class="relative z-10 space-y-2.5"></div>
+                </div>
+
+                <form id="chat-form" class="flex items-center gap-2">
+                    <input id="chat-input" type="text" placeholder="اكتب رسالتك هنا..." class="flex-1 rounded-xl bg-slate-800/80 border border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-pink-400">
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-95 text-white text-sm font-semibold shadow-lg shadow-pink-500/20">إرسال</button>
+                </form>
+            </section>
+
+            <!-- تبويب المنشورات -->
+            <section id="tab-posts" class="tab-panel hidden rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <h2 class="font-bold text-lg">المنشورات والصور عالية الجودة</h2>
+                <form id="post-form" class="space-y-3">
+                    <textarea id="post-text" rows="2" placeholder="شارك لحظة أو صورة..." class="w-full rounded-xl bg-slate-800 border border-white/10 p-3 text-sm"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <input id="post-image-input" type="file" accept="image/*" class="text-xs text-slate-300">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500 text-sm font-semibold">نشر</button>
+                    </div>
+                </form>
+                <div id="posts-list" class="space-y-3"></div>
+            </section>
+
+            <!-- تبويب ألعاب الحبيبين -->
+            <section id="tab-games" class="tab-panel hidden rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <h2 class="font-bold text-lg">ألعاب الحبيبين (AI)</h2>
+                <div class="flex flex-wrap gap-2">
+                    <select id="game-level" class="rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                        <option value="light">خفيف ولطيف</option>
+                        <option value="deep">رومانسي وعميق</option>
+                        <option value="bold">جريء وقوي جداً</option>
+                    </select>
+                    <button id="generate-question-btn" type="button" class="px-4 py-2 rounded-xl bg-pink-500 text-sm font-semibold">اسأل الذكاء الاصطناعي</button>
+                </div>
+                <div id="game-question-box" class="rounded-2xl bg-slate-950/70 border border-white/10 p-5 text-base leading-relaxed">
+                    اضغط على الزر لتوليد سؤال مخصص لكما.
+                </div>
+            </section>
+
+            <!-- تبويب الأصدقاء والرتب -->
+            <section id="tab-friends" class="tab-panel hidden rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <h2 class="font-bold text-lg">الأصدقاء والرتب</h2>
+                <form id="friend-form" class="flex flex-wrap gap-2">
+                    <input id="friend-name" type="text" required placeholder="اسم الشخص" class="flex-1 min-w-[180px] rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                    <select id="friend-role" class="rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                        <option value="حبيب ❤️">حبيب ❤️</option>
+                        <option value="صديق موثوق ⭐">صديق موثوق ⭐</option>
+                        <option value="صديق عادي 🤝">صديق عادي 🤝</option>
+                    </select>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm">إضافة</button>
+                </form>
+                <div id="friends-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- تبويب الحساب الشخصي -->
+            <section id="tab-profile" class="tab-panel hidden rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <h2 class="font-bold text-lg">الحساب الشخصي (نمط ديسكورد)</h2>
+                <div id="profile-banner" class="h-28 rounded-2xl bg-gradient-to-r from-pink-600/50 via-purple-600/50 to-indigo-600/50 border border-white/10"></div>
+                <form id="profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="profile-name-input" type="text" placeholder="الاسم" class="rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                    <input id="profile-mood-input" type="text" placeholder="الحالة المزاجية (مثال: أنا زعلان 😔)" class="rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                    <input id="profile-bio-input" type="text" placeholder="نبذة عنك" class="sm:col-span-2 rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-sm">
+                    <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-pink-500 font-semibold text-sm">حفظ الحساب</button>
+                </form>
+            </section>
+
+            <!-- تبويب الإعدادات والمظهر -->
+            <section id="tab-settings" class="tab-panel hidden rounded-3xl glass-card p-4 md:p-5 space-y-4">
+                <h2 class="font-bold text-lg">الإعدادات والمظهر</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <label class="flex items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-white/10">
+                        <span>لون الخلفية العام</span>
+                        <input id="theme-bg-input" type="color" value="#0b0b12" class="w-8 h-8 bg-transparent cursor-pointer">
+                    </label>
+                    <label class="flex items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-white/10">
+                        <span>إظهار القلوب المتطايرة</span>
+                        <input id="toggle-hearts-input" type="checkbox" checked class="w-5 h-5 accent-pink-500">
+                    </label>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- نافذة المكالمة الكاملة -->
+    <div id="call-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/95 backdrop-blur-xl flex flex-col justify-between p-4 md:p-6">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h3 id="call-title" class="font-bold text-lg">مكالمة جارية</h3>
+                    <span id="call-mode-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">صوت HD</span>
+                </div>
+                <p id="call-mic-status" class="text-xs text-emerald-400">الميكروفون يعمل</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="call-timer" class="font-mono text-sm bg-white/10 px-3 py-1 rounded-full">00:00</span>
+                <button id="toggle-call-settings-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs">الصوت والشاشة</button>
+            </div>
+        </div>
+
+        <!-- منطقة الفيديو والصوت -->
+        <div class="relative flex-1 my-4 rounded-3xl overflow-hidden bg-slate-900 border border-white/10 flex items-center justify-center">
+            <video id="call-remote-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+
+            <div id="call-audio-avatar" class="flex flex-col items-center gap-3">
+                <div id="call-voice-ring" class="w-28 h-28 rounded-full bg-pink-500/20 border-4 border-pink-400 flex items-center justify-center text-3xl font-bold transition-all duration-150">
+                    ❤️
+                </div>
+                <p class="text-sm text-slate-300">المؤشر الأخضر يضيء عند التقاط صوتك</p>
+            </div>
+
+            <!-- معاينة وجهك PIP -->
+            <video id="call-local-pip" autoplay playsinline muted class="hidden absolute bottom-4 left-4 w-36 sm:w-48 aspect-video rounded-2xl object-cover border-2 border-white/30 shadow-2xl bg-black"></video>
+
+            <!-- لوحة إعدادات الصوت والشاشة -->
+            <div id="call-settings-drawer" class="hidden absolute top-4 right-4 w-72 rounded-2xl bg-slate-900/95 border border-white/15 p-4 space-y-3 text-xs shadow-2xl">
+                <div class="font-bold text-sm">إعدادات الصوت والميكروفون</div>
+                <div>
+                    <label class="flex justify-between mb-1"><span>مستوى صوت الطرف الآخر</span><span id="remote-vol-val">100%</span></label>
+                    <input id="remote-volume-slider" type="range" min="0" max="150" value="100" class="w-full">
+                </div>
+                <div>
+                    <label class="flex justify-between mb-1"><span>حساسية صوت مايكي</span><span id="mic-gain-val">100%</span></label>
+                    <input id="mic-gain-slider" type="range" min="0" max="150" value="100" class="w-full">
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="toggle-mic-btn" type="button" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm flex items-center gap-2">
+                <i data-lucide="mic" class="w-4 h-4"></i> <span id="mic-btn-label">ميوت</span>
+            </button>
+            <button id="toggle-speaker-btn" type="button" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-sm flex items-center gap-2">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> <span id="speaker-btn-label">سبيكر</span>
+            </button>
+            <button id="toggle-camera-btn" type="button" class="px-4 py-3 rounded-2xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/30 text-pink-200 text-sm flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4"></i> <span id="cam-btn-label">تشغيل الكاميرا</span>
+            </button>
+            <button id="hangup-call-btn" type="button" class="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="phone-off" class="w-4 h-4"></i> إنهاء المكالمة
+            </button>
+        </div>
+    </div>
+
+    <!-- إشعار خفيف -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-slate-800 border border-white/15 text-sm shadow-xl"></div>
+
+    <script>
+        const STORAGE_KEY = 'our_space_state_v1';
+        const SITE_ACCESS_PASSWORD = 'love';
+
+        let state = {
+            userName: 'ضيف',
+            partnerName: 'شريكي',
+            mood: 'متصل الآن ✨',
+            bio: '',
+            chatBgImage: '',
+            tiktokStyle: true,
+            messages: [],
+            posts: [],
+            friends: [
+                { name: 'شريكي', role: 'حبيب ❤️' }
+            ]
+        };
+
+        let activeCallStream = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let isMicMuted = false;
+        let isSpeakerOn = true;
+        let isCameraOn = false;
+        let audioCtx = null;
+        let micGainNode = null;
+        let remoteGainNode = null;
+        let voiceMeterRaf = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = { ...state, ...JSON.parse(raw) };
+            } catch (e) { console.error(e); }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) { console.error(e); }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function spawnHearts() {
+            const layer = document.getElementById('hearts-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const h = document.createElement('div');
+                h.className = 'heart-float text-xl';
+                h.textContent = '♥';
+                h.style.left = `${Math.random() * 100}%`;
+                h.style.animationDelay = `${Math.random() * 8}s`;
+                layer.appendChild(h);
+            }
+        }
+
+        function updateProfileUI() {
+            document.getElementById('sidebar-name').textContent = state.userName || 'ضيف';
+            document.getElementById('sidebar-avatar').textContent = (state.userName || 'م').slice(0, 1);
+            document.getElementById('sidebar-mood').textContent = state.mood || 'متصل الآن ✨';
+            document.getElementById('profile-name-input').value = state.userName || '';
+            document.getElementById('profile-mood-input').value = state.mood || '';
+            document.getElementById('profile-bio-input').value = state.bio || '';
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('chat-messages');
+            const container = document.getElementById('chat-box-container');
+            const partnerLabel = document.getElementById('partner-label');
+            const partnerInput = document.getElementById('partner-name-input');
+            const styleBtn = document.getElementById('toggle-tiktok-style-btn');
+
+            if (partnerLabel) partnerLabel.textContent = state.partnerName || 'شريكي';
+            if (partnerInput && document.activeElement !== partnerInput) partnerInput.value = state.partnerName || '';
+            if (container) {
+                container.classList.toggle('tiktok-mode', state.tiktokStyle !== false);
+                container.style.backgroundImage = state.chatBgImage ? `linear-gradient(rgba(9,9,18,0.45), rgba(9,9,18,0.55)), url(${state.chatBgImage})` : 'none';
+            }
+            if (styleBtn) {
+                styleBtn.textContent = state.tiktokStyle !== false ? 'نمط تيك توك: مفعل' : 'نمط تيك توك: عادي';
+            }
+
+            box.innerHTML = state.messages.map(m => `
+                <div class="chat-bubble rounded-2xl bg-slate-800/90 border border-white/10 px-4 py-2.5">
+                    <span class="text-xs text-pink-300 font-semibold ml-1.5">${m.sender}:</span>
+                    <span>${m.text}</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-300 text-center py-8">محادثة خاصة بينك وبين ' + (state.partnerName || 'شريكك') + '...</p>';
+            box.parentElement.scrollTop = box.parentElement.scrollHeight;
+        }
+
+        function renderPosts() {
+            const list = document.getElementById('posts-list');
+            list.innerHTML = state.posts.map(p => `
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-4 space-y-2">
+                    <div class="text-xs text-pink-300 font-semibold">${p.author}</div>
+                    ${p.text ? `<p class="text-sm">${p.text}</p>` : ''}
+                    ${p.image ? `<img src="${p.image}" class="rounded-xl max-h-96 w-full object-cover">` : ''}
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">لا توجد منشورات بعد.</p>';
+        }
+
+        function renderFriends() {
+            const list = document.getElementById('friends-list');
+            list.innerHTML = state.friends.map(f => `
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3 flex items-center justify-between">
+                    <span class="font-semibold text-sm">${f.name}</span>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-200">${f.role}</span>
+                </div>
+            `).join('');
+        }
+
+        function playSoftRingtone() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = 520;
+                gain.gain.value = 0.04;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {}
+        }
+
+        function startVoiceActivityMeter(stream) {
+            cancelAnimationFrame(voiceMeterRaf);
+            const ring = document.getElementById('call-voice-ring');
+            if (!stream || !stream.getAudioTracks().length || !ring) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const src = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+
+                micGainNode = audioCtx.createGain();
+                micGainNode.gain.value = Number(document.getElementById('mic-gain-slider')?.value || 100) / 100;
+
+                remoteGainNode = audioCtx.createGain();
+                remoteGainNode.gain.value = Number(document.getElementById('remote-volume-slider')?.value || 100) / 100;
+
+                src.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+
+                const tick = () => {
+                    analyser.getByteFrequencyData(data);
+                    const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                    if (!isMicMuted && avg > 14) {
+                        ring.classList.add('voice-ring-active');
+                    } else {
+                        ring.classList.remove('voice-ring-active');
+                    }
+                    voiceMeterRaf = requestAnimationFrame(tick);
+                };
+                tick();
+            } catch (e) {}
+        }
+
+        function stopCallMedia() {
+            clearInterval(callTimerInterval);
+            cancelAnimationFrame(voiceMeterRaf);
+            callSeconds = 0;
+            isMicMuted = false;
+            isCameraOn = false;
+            if (activeCallStream) {
+                activeCallStream.getTracks().forEach(t => t.stop());
+                activeCallStream = null;
+            }
+            if (audioCtx) {
+                audioCtx.close().catch(() => {});
+                audioCtx = null;
+            }
+            document.getElementById('call-voice-ring')?.classList.remove('voice-ring-active');
+            document.getElementById('cam-btn-label').textContent = 'تشغيل الكاميرا';
+        }
+
+        window.startCall = async (mode = 'audio') => {
+            stopCallMedia();
+            const modal = document.getElementById('call-modal');
+            const titleEl = document.getElementById('call-title');
+            const badgeEl = document.getElementById('call-mode-badge');
+            const avatarBox = document.getElementById('call-audio-avatar');
+            const remoteVideo = document.getElementById('call-remote-video');
+            const localPip = document.getElementById('call-local-pip');
+
+            const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+            const hdVideoConstraints = { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+            try {
+                playSoftRingtone();
+                if (mode === 'screen') {
+                    activeCallStream = await navigator.mediaDevices.getDisplayMedia({ video: hdVideoConstraints, audio: audioConstraints });
+                    titleEl.textContent = 'مشاركة الشاشة جارية';
+                    badgeEl.textContent = 'مشاركة شاشة';
+                    avatarBox.classList.add('hidden');
+                    remoteVideo.srcObject = activeCallStream;
+                    remoteVideo.muted = true;
+                    remoteVideo.classList.remove('hidden');
+                    localPip.classList.add('hidden');
+                } else if (mode === 'video') {
+                    activeCallStream = await navigator.mediaDevices.getUserMedia({ video: hdVideoConstraints, audio: audioConstraints });
+                    isCameraOn = true;
+                    document.getElementById('cam-btn-label').textContent = 'إيقاف الكاميرا';
+                    titleEl.textContent = 'مكالمة فيديو جارية';
+                    badgeEl.textContent = 'فيديو 1080p';
+                    avatarBox.classList.add('hidden');
+                    remoteVideo.srcObject = activeCallStream;
+                    remoteVideo.muted = true;
+                    remoteVideo.classList.remove('hidden');
+                    localPip.srcObject = activeCallStream;
+                    localPip.classList.remove('hidden');
+                } else {
+                    activeCallStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: audioConstraints });
+                    titleEl.textContent = 'مكالمة صوتية جارية';
+                    badgeEl.textContent = 'صوت HD';
+                    avatarBox.classList.remove('hidden');
+                    remoteVideo.classList.add('hidden');
+                    localPip.classList.add('hidden');
+                }
+
+                startVoiceActivityMeter(activeCallStream);
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+
+                callTimerInterval = setInterval(() => {
+                    callSeconds++;
+                    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                    const s = String(callSeconds % 60).padStart(2, '0');
+                    document.getElementById('call-timer').textContent = `${m}:${s}`;
+                }, 1000);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر بدء المكالمة، تأكد من صلاحيات الكاميرا والميكروفون');
+            }
+        };
+
+        // تشغيل / إيقاف الكاميرا داخل المكالمة حتى لو بدأت صوتية
+        document.getElementById('toggle-camera-btn').addEventListener('click', async () => {
+            const remoteVideo = document.getElementById('call-remote-video');
+            const localPip = document.getElementById('call-local-pip');
+            const avatarBox = document.getElementById('call-audio-avatar');
+            const label = document.getElementById('cam-btn-label');
+
+            if (!activeCallStream) {
+                await window.startCall('video');
+                return;
+            }
+
+            const existingVideoTracks = activeCallStream.getVideoTracks();
+            if (existingVideoTracks.length === 0) {
+                try {
+                    const camStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }
+                    });
+                    const track = camStream.getVideoTracks()[0];
+                    activeCallStream.addTrack(track);
+                    isCameraOn = true;
+                    remoteVideo.srcObject = activeCallStream;
+                    remoteVideo.muted = true;
+                    remoteVideo.classList.remove('hidden');
+                    localPip.srcObject = activeCallStream;
+                    localPip.classList.remove('hidden');
+                    avatarBox.classList.add('hidden');
+                    label.textContent = 'إيقاف الكاميرا';
+                    showToast('تم تشغيل الكاميرا');
+                } catch (e) {
+                    showToast('تعذر فتح الكاميرا');
+                }
+                return;
+            }
+
+            isCameraOn = !isCameraOn;
+            existingVideoTracks.forEach(t => { t.enabled = isCameraOn; });
+            remoteVideo.classList.toggle('hidden', !isCameraOn);
+            localPip.classList.toggle('hidden', !isCameraOn);
+            avatarBox.classList.toggle('hidden', isCameraOn);
+            label.textContent = isCameraOn ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا';
+            showToast(isCameraOn ? 'تم تشغيل الكاميرا' : 'تم إيقاف الكاميرا');
+        });
+
+        document.getElementById('toggle-mic-btn').addEventListener('click', () => {
+            if (!activeCallStream) return;
+            isMicMuted = !isMicMuted;
+            activeCallStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+            document.getElementById('mic-btn-label').textContent = isMicMuted ? 'إلغاء الميوت' : 'ميوت';
+            const status = document.getElementById('call-mic-status');
+            status.textContent = isMicMuted ? 'الميكروفون مكتوم' : 'الميكروفون يعمل';
+            status.className = isMicMuted ? 'text-xs text-rose-400' : 'text-xs text-emerald-400';
+        });
+
+        document.getElementById('toggle-speaker-btn').addEventListener('click', () => {
+            isSpeakerOn = !isSpeakerOn;
+            if (remoteGainNode) {
+                const sliderVal = Number(document.getElementById('remote-volume-slider').value || 100);
+                remoteGainNode.gain.value = isSpeakerOn ? sliderVal / 100 : 0;
+            }
+            document.getElementById('speaker-btn-label').textContent = isSpeakerOn ? 'سبيكر' : 'صامت';
+        });
+
+        document.getElementById('toggle-call-settings-btn').addEventListener('click', () => {
+            document.getElementById('call-settings-drawer').classList.toggle('hidden');
+        });
+
+        document.getElementById('remote-volume-slider').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            document.getElementById('remote-vol-val').textContent = `${v}%`;
+            if (remoteGainNode && isSpeakerOn) remoteGainNode.gain.value = v / 100;
+        });
+
+        document.getElementById('mic-gain-slider').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            document.getElementById('mic-gain-val').textContent = `${v}%`;
+            if (micGainNode) micGainNode.gain.value = v / 100;
+        });
+
+        document.getElementById('hangup-call-btn').addEventListener('click', () => {
+            stopCallMedia();
+            document.getElementById('call-modal').classList.add('hidden');
+            showToast('تم إنهاء المكالمة');
+        });
+
+        // بوابة الدخول
+        document.getElementById('gate-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('gate-name').value.trim();
+            const pass = document.getElementById('gate-password').value.trim();
+            if (pass !== SITE_ACCESS_PASSWORD) {
+                document.getElementById('gate-error').classList.remove('hidden');
+                return;
+            }
+            state.userName = name || 'ضيف';
+            saveState();
+            updateProfileUI();
+            document.getElementById('access-gate').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            renderMessages();
+            renderPosts();
+            renderFriends();
+            lucide.createIcons();
+        });
+
+        // التبويبات
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+                btn.classList.add('active-tab');
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+            });
+        });
+
+        // إرسال رسالة
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            state.messages.push({ sender: state.userName, text });
+            saveState();
+            input.value = '';
+            renderMessages();
+        });
+
+        // نشر صورة
+        document.getElementById('post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = document.getElementById('post-text').value.trim();
+            const file = document.getElementById('post-image-input').files[0];
+            const pushPost = (imageData = '') => {
+                if (!text && !imageData) return;
+                state.posts.unshift({ author: state.userName, text, image: imageData });
+                saveState();
+                document.getElementById('post-text').value = '';
+                document.getElementById('post-image-input').value = '';
+                renderPosts();
+            };
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => pushPost(reader.result);
+                reader.readAsDataURL(file);
+            } else {
+                pushPost();
+            }
+        });
+
+        // ألعاب الذكاء الاصطناعي
+        const aiQuestions = {
+            light: ['إيه أكتر أكلة تحب ناكلها سوا؟', 'إيه أكتر ذكرى تضحكنا لما نفتكرها؟'],
+            deep: ['إيه أكتر حاجة بتخليك تحس بالأمان معايا؟', 'إيه حلم نفسك نحققه إحنا الاتنين خلال سنة؟'],
+            bold: ['إيه أكتر لحظة قرب حسيت فيها إن نبضك زاد؟', 'إيه أكتر تفصيل جسدي أو لمسة بتحبها مني؟']
+        };
+        document.getElementById('generate-question-btn').addEventListener('click', () => {
+            const level = document.getElementById('game-level').value;
+            const pool = aiQuestions[level] || aiQuestions.light;
+            const q = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('game-question-box').textContent = q;
+        });
+
+        // الأصدقاء
+        document.getElementById('friend-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('friend-name').value.trim();
+            const role = document.getElementById('friend-role').value;
+            if (!name) return;
+            state.friends.push({ name, role });
+            saveState();
+            document.getElementById('friend-name').value = '';
+            renderFriends();
+        });
+
+        // الحساب الشخصي
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.userName = document.getElementById('profile-name-input').value.trim() || state.userName;
+            state.mood = document.getElementById('profile-mood-input').value.trim() || state.mood;
+            state.bio = document.getElementById('profile-bio-input').value.trim();
+            saveState();
+            updateProfileUI();
+            showToast('تم حفظ الحساب الشخصي');
+        });
+
+        // إعدادات المظهر والشات
+        document.getElementById('partner-name-input').addEventListener('input', (e) => {
+            state.partnerName = e.target.value.trim() || 'شريكي';
+            saveState();
+            renderMessages();
+        });
+        document.getElementById('chat-bg-image-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.chatBgImage = reader.result;
+                saveState();
+                renderMessages();
+                showToast('تم تعيين خلفية المحادثة');
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('clear-chat-bg-btn').addEventListener('click', () => {
+            state.chatBgImage = '';
+            saveState();
+            renderMessages();
+            showToast('تمت إزالة خلفية المحادثة');
+        });
+        document.getElementById('toggle-tiktok-style-btn').addEventListener('click', () => {
+            state.tiktokStyle = !(state.tiktokStyle !== false);
+            saveState();
+            renderMessages();
+        });
+        document.getElementById('chat-bg-picker').addEventListener('input', (e) => {
+            document.getElementById('chat-box-container').style.backgroundColor = e.target.value;
+        });
+        document.getElementById('chat-font-slider').addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--chat-font-size', `${e.target.value}px`);
+        });
+        document.getElementById('theme-bg-input').addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--bg-main', e.target.value);
+        });
+        document.getElementById('toggle-hearts-input').addEventListener('change', (e) => {
+            document.getElementById('hearts-layer').classList.toggle('hidden', !e.target.checked);
+        });
+
+        loadState();
+        spawnHearts();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
